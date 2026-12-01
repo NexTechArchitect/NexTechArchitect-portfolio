@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import React, { useCallback, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   Check,
@@ -10,12 +10,7 @@ import {
   Mail,
   MessageSquare,
 } from "lucide-react";
-import {
-  REPLAY_VIEWPORT,
-  createCinemaVariants,
-  createOrchestratorVariants,
-  useIsMobile,
-} from "@/components/SectionCurves";
+import { RevealItem, ScrollRevealGroup } from "@/components/ScrollReveal";
 import { useAgent } from "@/context/AgentContext";
 
 interface StudioFooterProps {
@@ -25,63 +20,8 @@ interface StudioFooterProps {
 const CONTACT_EMAIL = "nextech.amit@gmail.com";
 
 export default function StudioFooter({ onOpenResume }: StudioFooterProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const isMobile = useIsMobile();
   const { openAgent } = useAgent();
   const [copied, setCopied] = useState(false);
-
-  // Section 6: Movie-Title Pull-Back (scale 1.08 -> 1) + Gravity Convergence (Zero useScroll Scrubber)
-  const sectionOrchestrator = useMemo(
-    () => createOrchestratorVariants(0, 0),
-    []
-  );
-  const titlePullBackVariants = useMemo(
-    () =>
-      createCinemaVariants({
-        scale: 1.08,
-        y: 30,
-        duration: 1.35,
-        delay: 0,
-        isMobile,
-        reducedMotion: prefersReducedMotion,
-      }),
-    [isMobile, prefersReducedMotion]
-  );
-  const copyBottomLeftVariants = useMemo(
-    () =>
-      createCinemaVariants({
-        x: -44,
-        y: 28,
-        duration: 1.25,
-        delay: 0.14,
-        isMobile,
-        reducedMotion: prefersReducedMotion,
-      }),
-    [isMobile, prefersReducedMotion]
-  );
-  const ctaBottomRightVariants = useMemo(
-    () =>
-      createCinemaVariants({
-        x: 44,
-        y: 28,
-        duration: 1.25,
-        delay: 0.18,
-        isMobile,
-        reducedMotion: prefersReducedMotion,
-      }),
-    [isMobile, prefersReducedMotion]
-  );
-  const bottomBarVariants = useMemo(
-    () =>
-      createCinemaVariants({
-        y: 34,
-        duration: 1.2,
-        delay: 0.3,
-        isMobile,
-        reducedMotion: prefersReducedMotion,
-      }),
-    [isMobile, prefersReducedMotion]
-  );
 
   const handleCopyEmail = async () => {
     try {
@@ -105,206 +45,214 @@ export default function StudioFooter({ onOpenResume }: StudioFooterProps) {
   return (
     <footer
       id="contact"
-      className="relative -mt-[2px] bg-[#0A0604] text-[#FAF6F0] silk-grain-dark pt-6 sm:pt-10 pb-16 sm:pb-20 overflow-y-hidden scroll-mt-24 section-perf"
+      className="relative -mt-[2px] bg-[#0A0604] text-[#FAF6F0] silk-grain-dark pt-6 sm:pt-10 pb-16 sm:pb-20 overflow-x-clip scroll-mt-24 section-perf"
     >
       {/* Pure CSS Zero-Blur Solar Horizon Radial Gradient Glows (0ms scroll overhead) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 w-[820px] h-[240px] rounded-full opacity-80"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(255, 107, 26, 0.34) 0%, rgba(217, 119, 54, 0.14) 44%, rgba(10, 6, 4, 0) 70%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 left-1/2 -translate-x-1/2 w-[720px] h-[300px] rounded-full opacity-35"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(232, 93, 4, 0.24) 0%, rgba(200, 90, 23, 0.09) 42%, rgba(10, 6, 4, 0) 70%)",
-        }}
-      />
-
-      <motion.div
-        initial={prefersReducedMotion ? false : "hidden"}
-        whileInView="visible"
-        viewport={REPLAY_VIEWPORT}
-        variants={sectionOrchestrator}
-        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end pb-10">
-          {/* Left Column: Movie-Title Pull-Back Headline (scale 1.08 -> 1) + Bottom-Left Availability Copy */}
+        <div
+          className="absolute -top-6 left-1/2 -translate-x-1/2 w-[820px] h-[240px] rounded-full opacity-80"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(255, 107, 26, 0.34) 0%, rgba(217, 119, 54, 0.14) 44%, rgba(10, 6, 4, 0) 70%)",
+          }}
+        />
+        <div
+          className="absolute -bottom-32 left-1/2 -translate-x-1/2 w-[720px] h-[300px] rounded-full opacity-35"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(232, 93, 4, 0.24) 0%, rgba(200, 90, 23, 0.09) 42%, rgba(10, 6, 4, 0) 70%)",
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top Footer CTA Grid: lens-pull Headline (0ms) + mask-rise Bio (140ms) + staggered pop-wave Actions (220ms, 300ms, 380ms) */}
+        <ScrollRevealGroup className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end pb-10">
+          {/* Left Column */}
           <div className="lg:col-span-7">
-            <motion.h2
-              variants={titlePullBackVariants}
-              className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.08] text-[#FAF6F0] origin-left"
-              style={{ textWrap: "balance" }}
-            >
-              Let&apos;s Architect Your{" "}
-              <span className="text-[#FF5E0E]">Next Protocol.</span>
-            </motion.h2>
-            <motion.p
-              variants={copyBottomLeftVariants}
-              data-testid="section-subtitle-footer"
-              className="mt-4 text-[17px] sm:text-[19px] leading-relaxed text-[#DDD2C7] max-w-2xl"
-            >
-              Available for remote Smart Contract Engineer roles, DeFi protocol
-              architecture, Foundry invariant hardening, and full-stack EVM
-              system engineering.
-            </motion.p>
+            <RevealItem preset="lens-pull" delay={0}>
+              <h2
+                className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.08] text-[#FAF6F0] origin-left"
+                style={{ textWrap: "balance" }}
+              >
+                Let&apos;s Architect Your{" "}
+                <span className="text-[#FF5E0E]">Next Protocol.</span>
+              </h2>
+            </RevealItem>
+
+            <RevealItem preset="mask-rise" delay={140} maskClassName="mt-4">
+              <p
+                data-testid="section-subtitle-footer"
+                className="text-[17px] sm:text-[19px] leading-relaxed text-[#DDD2C7] max-w-2xl"
+              >
+                Available for remote Smart Contract Engineer roles, DeFi
+                protocol architecture, Foundry invariant hardening, and
+                full-stack EVM system engineering.
+              </p>
+            </RevealItem>
           </div>
 
-          {/* Right Column: Email Copy Pill + CTA Buttons Converge Diagonally from Bottom-Right (+44, +28 -> 0) */}
-          <motion.div
-            variants={ctaBottomRightVariants}
-            className="lg:col-span-5 flex flex-col items-start lg:items-end gap-4"
-          >
-            {/* One-Click Copyable Email Pill with Spring Pop Copied Micro-Feedback */}
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              aria-label="Copy email address nextech.amit@gmail.com"
-              className="btn-spring inline-flex items-center gap-2.5 max-w-full min-h-[44px] px-4 sm:px-5 py-2.5 rounded-full bg-[#160F0B] hover:bg-[#1F150F] text-[#FAF6F0] text-xs sm:text-sm font-mono-tabular shadow-[inset_0_1px_0_rgba(250,246,240,0.12),0_12px_28px_-16px_rgba(0,0,0,0.8)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
-            >
-              <span className="truncate">{CONTACT_EMAIL}</span>
-              <span aria-hidden="true" className="text-[#FAF6F0]/25">
-                ·
-              </span>
-              <span className="inline-flex items-center gap-1 shrink-0 min-w-[66px] justify-center text-xs font-sans font-semibold text-[#FF6B1A]">
-                <AnimatePresence mode="wait" initial={false}>
-                  {copied ? (
-                    <motion.span
-                      key="copied"
-                      initial={{ opacity: 0, scale: 0.72, y: 4 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 22,
-                      }}
-                      className="inline-flex items-center gap-1 text-[#FF8A3D]"
-                    >
-                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Copied!</span>
-                    </motion.span>
-                  ) : (
-                    <motion.span
-                      key="copy"
-                      initial={{ opacity: 0, scale: 0.85 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.85 }}
-                      transition={{ duration: 0.16 }}
-                      className="inline-flex items-center gap-1"
-                    >
-                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Copy</span>
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </span>
-            </button>
+          {/* Right Column: Email Copy Pill (220ms) + Send Email (300ms) + Resume & Ask Amit (380ms) */}
+          <div className="lg:col-span-5 flex flex-col items-start lg:items-end gap-4">
+            {/* One-Click Copyable Email Pill (pop-wave, 220ms) */}
+            <RevealItem preset="pop-wave" delay={220} className="max-w-full">
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                aria-label="Copy email address nextech.amit@gmail.com"
+                className="btn-spring inline-flex items-center gap-2.5 max-w-full min-h-[44px] px-4 sm:px-5 py-2.5 rounded-full bg-[#160F0B] hover:bg-[#1F150F] text-[#FAF6F0] text-xs sm:text-sm font-mono-tabular shadow-[inset_0_1px_0_rgba(250,246,240,0.12),0_12px_28px_-16px_rgba(0,0,0,0.8)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B1A]"
+              >
+                <span className="truncate">{CONTACT_EMAIL}</span>
+                <span aria-hidden="true" className="text-[#FAF6F0]/25">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1 shrink-0 min-w-[66px] justify-center text-xs font-sans font-semibold text-[#FF6B1A]">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {copied ? (
+                      <motion.span
+                        key="copied"
+                        initial={{ opacity: 0, scale: 0.72, y: 4 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 22,
+                        }}
+                        className="inline-flex items-center gap-1 text-[#FF8A3D]"
+                      >
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Copied!</span>
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="copy"
+                        initial={{ opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.85 }}
+                        transition={{ duration: 0.16 }}
+                        className="inline-flex items-center gap-1"
+                      >
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Copy</span>
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </span>
+              </button>
+            </RevealItem>
 
-            {/* Primary Contact Actions with Snappy Spring Hover & Specular Sheen */}
+            {/* Primary Contact Actions (pop-wave staggered 300ms & 380ms) */}
             <div className="flex flex-wrap items-center gap-2.5">
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="group btn-spring btn-cta-sheen inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-full bg-[#E85D04] hover:bg-[#D14F00] text-[#FAF6F0] text-xs sm:text-sm font-semibold whitespace-nowrap shadow-[0_14px_32px_-14px_rgba(232,93,4,0.65)] hover:shadow-[0_18px_38px_-12px_rgba(255,107,26,0.88)]"
-              >
-                <Mail
-                  className="relative z-10 w-4 h-4 transition-transform duration-200 group-hover:scale-110"
-                  aria-hidden="true"
-                />
-                <span className="relative z-10">Send Email</span>
-              </a>
+              <RevealItem preset="pop-wave" delay={300}>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="group btn-spring btn-cta-sheen inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-full bg-[#E85D04] hover:bg-[#D14F00] text-[#FAF6F0] text-xs sm:text-sm font-semibold whitespace-nowrap shadow-[0_14px_32px_-14px_rgba(232,93,4,0.65)] hover:shadow-[0_18px_38px_-12px_rgba(255,107,26,0.88)]"
+                >
+                  <Mail
+                    className="relative z-10 w-4 h-4 transition-transform duration-200 group-hover:scale-110"
+                    aria-hidden="true"
+                  />
+                  <span className="relative z-10">Send Email</span>
+                </a>
+              </RevealItem>
 
-              <button
-                type="button"
-                onClick={onOpenResume}
-                className="btn-spring inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-3 rounded-full bg-[#FAF6F0] hover:bg-[#F5EFE6] text-[#16100C] text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
-              >
-                <FileText
-                  className="w-3.5 h-3.5 text-[#E85D04]"
-                  aria-hidden="true"
-                />
-                <span>Resume</span>
-              </button>
+              <RevealItem preset="pop-wave" delay={380}>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={onOpenResume}
+                    className="btn-spring inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-3 rounded-full bg-[#FAF6F0] hover:bg-[#F5EFE6] text-[#16100C] text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
+                  >
+                    <FileText
+                      className="w-3.5 h-3.5 text-[#E85D04]"
+                      aria-hidden="true"
+                    />
+                    <span>Resume</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={openAgent}
-                className="btn-spring inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-3 rounded-full bg-[#1C130E] hover:bg-[#281B14] text-[#FAF6F0] text-xs sm:text-sm font-semibold shadow-[inset_0_1px_0_rgba(250,246,240,0.12)] whitespace-nowrap cursor-pointer"
-              >
-                <MessageSquare
-                  className="w-3.5 h-3.5 text-[#FF6B1A]"
-                  aria-hidden="true"
-                />
-                <span>Ask Amit</span>
-              </button>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Bottom Brand Bar Rises Smoothly from Bottom (y: 34 -> 0) */}
-        <motion.div variants={bottomBarVariants}>
-          <div
-            onMouseMove={handleBarSpecular}
-            className="specular-surface-dark overflow-hidden rounded-[32px] bg-[#140D09]/92 transition-shadow duration-250 shadow-[inset_0_1px_0_rgba(250,246,240,0.09),0_24px_56px_-28px_rgba(0,0,0,0.85)] hover:shadow-[inset_0_1px_0_rgba(244,162,97,0.22),0_26px_62px_-26px_rgba(232,93,4,0.25)] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 text-xs font-medium text-[#A69688]"
-          >
-            <div className="relative z-10 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-display font-bold text-[#FAF6F0] text-sm tracking-[-0.02em]">
-                NexTechArchitect
-              </span>
-              <span aria-hidden="true" className="text-[#FAF6F0]/25">
-                ·
-              </span>
-              <span>
-                Amit Kumar · Smart Contract Engineer &amp; DeFi Protocol
-                Architect
-              </span>
-            </div>
-
-            <div className="relative z-10 flex flex-wrap items-center gap-5">
-              <a
-                href="https://github.com/NexTechArchitect"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group/link inline-flex items-center gap-1 hover:text-[#FF6B1A] transition-colors"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight
-                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/amit-kumar-811a11277"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group/link inline-flex items-center gap-1 hover:text-[#FF6B1A] transition-colors"
-              >
-                <span>LinkedIn</span>
-                <ArrowUpRight
-                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-              <a
-                href="https://x.com/itZ_AmiT0"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group/link inline-flex items-center gap-1 hover:text-[#FF6B1A] transition-colors"
-              >
-                <span>X (Twitter)</span>
-                <ArrowUpRight
-                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
+                  <button
+                    type="button"
+                    onClick={openAgent}
+                    className="btn-spring inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-3 rounded-full bg-[#1C130E] hover:bg-[#281B14] text-[#FAF6F0] text-xs sm:text-sm font-semibold shadow-[inset_0_1px_0_rgba(250,246,240,0.12)] whitespace-nowrap cursor-pointer"
+                  >
+                    <MessageSquare
+                      className="w-3.5 h-3.5 text-[#FF6B1A]"
+                      aria-hidden="true"
+                    />
+                    <span>Ask Amit</span>
+                  </button>
+                </div>
+              </RevealItem>
             </div>
           </div>
-        </motion.div>
-      </motion.div>
+        </ScrollRevealGroup>
+
+        {/* Bottom Brand Bar & Social Links: zoom-bloom (340ms) */}
+        <ScrollRevealGroup>
+          <RevealItem preset="zoom-bloom" delay={340}>
+            <div
+              onMouseMove={handleBarSpecular}
+              className="gpu-card specular-surface-dark overflow-hidden rounded-[32px] bg-[#140D09]/92 transition-shadow duration-250 shadow-[inset_0_1px_0_rgba(250,246,240,0.09),0_24px_56px_-28px_rgba(0,0,0,0.85)] hover:shadow-[inset_0_1px_0_rgba(244,162,97,0.22),0_26px_62px_-26px_rgba(232,93,4,0.25)] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 text-xs font-medium text-[#A69688]"
+            >
+              <div className="relative z-10 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-display font-bold text-[#FAF6F0] text-sm tracking-[-0.02em]">
+                  NexTechArchitect
+                </span>
+                <span aria-hidden="true" className="text-[#FAF6F0]/25">
+                  ·
+                </span>
+                <span>
+                  Amit Kumar · Smart Contract Engineer &amp; DeFi Protocol
+                  Architect
+                </span>
+              </div>
+
+              <div className="relative z-10 flex flex-wrap items-center gap-5">
+                <a
+                  href="https://github.com/NexTechArchitect"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/link inline-flex items-center gap-1 hover:text-[#FF6B1A] transition-colors"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/amit-kumar-811a11277"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/link inline-flex items-center gap-1 hover:text-[#FF6B1A] transition-colors"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+                <a
+                  href="https://x.com/itZ_AmiT0"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/link inline-flex items-center gap-1 hover:text-[#FF6B1A] transition-colors"
+                >
+                  <span>X (Twitter)</span>
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            </div>
+          </RevealItem>
+        </ScrollRevealGroup>
+      </div>
     </footer>
   );
 }

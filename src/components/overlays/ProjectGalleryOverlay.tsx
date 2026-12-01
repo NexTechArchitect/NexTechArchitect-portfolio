@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useCallback, useMemo } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   Building2,
@@ -26,7 +26,8 @@ import {
 } from "lucide-react";
 import type { ProjectItem } from "@/data/projects";
 import { filterProjectsByQuery } from "@/lib/portfolio";
-import { CINEMA_EASE, useIsMobile } from "@/components/SectionCurves";
+import { CINEMA_EASE } from "@/components/SectionCurves";
+import { RevealItem, ScrollRevealGroup } from "@/components/ScrollReveal";
 
 const ICON_MAP: Record<
   ProjectItem["iconKey"],
@@ -49,18 +50,10 @@ const ICON_MAP: Record<
   globe: Globe,
 };
 
-const ARCHIVE_CARD_VIEWPORT = { once: false, amount: 0.08 as const };
-
-const STATIONARY_OUTER_VARIANTS: Variants = {
-  hidden: {},
-  visible: {},
-};
-
 function GalleryCard({
   project,
   index,
   isDarkLab,
-  isMobile,
   isFiltering,
   onSelect,
   onAskAmit,
@@ -68,12 +61,10 @@ function GalleryCard({
   project: ProjectItem;
   index: number;
   isDarkLab: boolean;
-  isMobile: boolean;
   isFiltering: boolean;
   onSelect: () => void;
   onAskAmit: () => void;
 }) {
-  const prefersReducedMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
 
@@ -91,81 +82,17 @@ function GalleryCard({
 
   const Icon = ICON_MAP[project.iconKey] || Cpu;
 
-  // 3-Column Dramatic Depth-Zoom Waterfall (NO layout prop, NO rotate, pure GPU x/y/scale/opacity):
-  // Left (idx%3===0): Deep Bottom-Left (-88, 84, scale 0.84, delay 0s)
-  // Center (idx%3===1): Pure Cinema Depth Zoom-In (0, 100, scale 0.80, delay 0.14s)
-  // Right (idx%3===2): Deep Bottom-Right (+88, 84, scale 0.84, delay 0.28s)
-  const cardVariants = useMemo<Variants>(() => {
-    if (prefersReducedMotion) {
-      return {
-        hidden: { opacity: 1, x: 0, y: 0, scale: 1 },
-        visible: {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          transition: { duration: 0 },
-        },
-      };
-    }
+  // Alternating zoom-bloom & tilt-unfold rhythm across columns (0ms, 110ms, 220ms column stagger)
+  const colDelay = (index % 3) * 110;
+  const cardPreset = index % 2 === 0 ? "zoom-bloom" : "tilt-unfold";
 
-    const col = index % 3;
-    const startX =
-      col === 0 ? (isMobile ? -40 : -88) : col === 2 ? (isMobile ? 40 : 88) : 0;
-    const startY =
-      col === 1 ? (isMobile ? 64 : 100) : isMobile ? 54 : 84;
-    const startScale = col === 1 ? 0.8 : 0.84;
-    const colDelay = col === 0 ? 0 : col === 1 ? 0.14 : 0.28;
-
-    return {
-      hidden: {
-        opacity: 0,
-        x: startX,
-        y: startY,
-        scale: startScale,
-        transition: { duration: 0.2, ease: "easeOut" },
-      },
-      visible: {
-        opacity: 1,
-        x: 0,
-        y: 0,
-        scale: 1,
-        transition: {
-          duration: 1.25,
-          delay: colDelay,
-          ease: CINEMA_EASE,
-        },
-      },
-    };
-  }, [index, isMobile, prefersReducedMotion]);
-
-  const cardBody = (
-    <motion.div
+  const cardSurface = (
+    <div
       ref={ref}
-      variants={isFiltering ? undefined : cardVariants}
-      initial={
-        isFiltering && !prefersReducedMotion
-          ? { opacity: 0, scale: 0.95 }
-          : undefined
-      }
-      animate={isFiltering ? { opacity: 1, scale: 1 } : undefined}
-      transition={
-        isFiltering
-          ? { duration: 0.35, ease: CINEMA_EASE }
-          : undefined
-      }
-      whileHover={
-        prefersReducedMotion || isMobile
-          ? undefined
-          : {
-              y: -5,
-              transition: { duration: 0.3, ease: CINEMA_EASE },
-            }
-      }
       onMouseMove={handleMove}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={handleLeave}
-      className={`gpu-card transform-gpu [backface-visibility:hidden] [contain:layout_style] card-sheen-sweep relative h-full rounded-[24px] transition-shadow duration-250 flex flex-col overflow-hidden ${
+      className={`gpu-card card-hover-lift card-sheen-sweep relative h-full rounded-[24px] flex flex-col overflow-hidden ${
         isDarkLab
           ? "specular-surface-dark bg-[#1C120C] shadow-[inset_0_1px_0_rgba(250,246,240,0.08),0_22px_54px_-28px_rgba(0,0,0,0.85)] hover:shadow-[inset_0_1px_0_rgba(255,138,61,0.28),0_32px_68px_-24px_rgba(232,93,4,0.38)]"
           : "specular-surface bg-[#FFFCF7] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_14px_38px_-24px_rgba(20,14,11,0.22)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_30px_64px_-24px_rgba(232,93,4,0.3)]"
@@ -204,7 +131,7 @@ function GalleryCard({
           </span>
         </div>
 
-        {/* Icon + Title */}
+        {/* Icon + Title (inner beat +140ms) */}
         <div className="flex items-start gap-3.5 mb-3">
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 ${
@@ -217,20 +144,38 @@ function GalleryCard({
           >
             <Icon className="w-5 h-5" aria-hidden="true" />
           </div>
-          <div className="min-w-0">
-            <h3
-              className={`font-display text-lg font-bold tracking-[-0.025em] leading-snug transition-colors ${
-                hovered
-                  ? isDarkLab
-                    ? "text-[#FF6B1A]"
-                    : "text-[#E85D04]"
-                  : isDarkLab
-                  ? "text-[#FAF6F0]"
-                  : "text-[#16100C]"
-              }`}
-            >
-              {project.title}
-            </h3>
+          <div className="min-w-0 flex-1">
+            {isFiltering ? (
+              <h3
+                className={`font-display text-lg font-bold tracking-[-0.025em] leading-snug transition-colors ${
+                  hovered
+                    ? isDarkLab
+                      ? "text-[#FF6B1A]"
+                      : "text-[#E85D04]"
+                    : isDarkLab
+                    ? "text-[#FAF6F0]"
+                    : "text-[#16100C]"
+                }`}
+              >
+                {project.title}
+              </h3>
+            ) : (
+              <RevealItem preset="mask-rise" delay={colDelay + 140}>
+                <h3
+                  className={`font-display text-lg font-bold tracking-[-0.025em] leading-snug transition-colors ${
+                    hovered
+                      ? isDarkLab
+                        ? "text-[#FF6B1A]"
+                        : "text-[#E85D04]"
+                      : isDarkLab
+                      ? "text-[#FAF6F0]"
+                      : "text-[#16100C]"
+                  }`}
+                >
+                  {project.title}
+                </h3>
+              </RevealItem>
+            )}
             <p
               className={`text-xs font-mono-tabular font-medium mt-0.5 ${
                 isDarkLab ? "text-[#FF6B1A]" : "text-[#C84B04]"
@@ -241,30 +186,65 @@ function GalleryCard({
           </div>
         </div>
 
-        {/* Humanized 2-sentence description */}
-        <p
-          className={`text-sm leading-relaxed flex-1 mb-4 ${
-            isDarkLab ? "text-[#D8CEC4]" : "text-[#4A3F37]"
-          }`}
-        >
-          {project.description}
-        </p>
-
-        {/* Tactile Tech Stack Tags */}
-        <div className="flex flex-wrap items-center gap-1.5 mb-5">
-          {project.tech.map((techItem) => (
-            <span
-              key={techItem}
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono-tabular transition-transform duration-150 hover:-translate-y-0.5 ${
-                isDarkLab
-                  ? "bg-[#251811] text-[#B9ABA0] hover:text-[#FAF6F0]"
-                  : "bg-[#F3EAE0]/90 text-[#5D4F46] hover:text-[#16100C]"
+        {/* Humanized 2-sentence description (inner beat +220ms) */}
+        {isFiltering ? (
+          <p
+            className={`text-sm leading-relaxed flex-1 mb-4 ${
+              isDarkLab ? "text-[#D8CEC4]" : "text-[#4A3F37]"
+            }`}
+          >
+            {project.description}
+          </p>
+        ) : (
+          <RevealItem
+            preset="zoom-bloom"
+            delay={colDelay + 220}
+            className="flex-1 mb-4"
+          >
+            <p
+              className={`text-sm leading-relaxed ${
+                isDarkLab ? "text-[#D8CEC4]" : "text-[#4A3F37]"
               }`}
             >
-              {techItem}
-            </span>
-          ))}
-        </div>
+              {project.description}
+            </p>
+          </RevealItem>
+        )}
+
+        {/* Tactile Tech Stack Tags (inner beat +260ms) */}
+        {isFiltering ? (
+          <div className="flex flex-wrap items-center gap-1.5 mb-5">
+            {project.tech.map((techItem) => (
+              <span
+                key={techItem}
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono-tabular transition-transform duration-150 hover:-translate-y-0.5 ${
+                  isDarkLab
+                    ? "bg-[#251811] text-[#B9ABA0] hover:text-[#FAF6F0]"
+                    : "bg-[#F3EAE0]/90 text-[#5D4F46] hover:text-[#16100C]"
+                }`}
+              >
+                {techItem}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <RevealItem preset="pop-wave" delay={colDelay + 260}>
+            <div className="flex flex-wrap items-center gap-1.5 mb-5">
+              {project.tech.map((techItem) => (
+                <span
+                  key={techItem}
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono-tabular transition-transform duration-150 hover:-translate-y-0.5 ${
+                    isDarkLab
+                      ? "bg-[#251811] text-[#B9ABA0] hover:text-[#FAF6F0]"
+                      : "bg-[#F3EAE0]/90 text-[#5D4F46] hover:text-[#16100C]"
+                  }`}
+                >
+                  {techItem}
+                </span>
+              ))}
+            </div>
+          </RevealItem>
+        )}
 
         {/* Action Bar */}
         <div className="pt-2 flex flex-col gap-3">
@@ -333,24 +313,20 @@ function GalleryCard({
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 
+  // Filtering/searching stays instant and 100% lag-free with lightweight CSS fade-scale
   if (isFiltering) {
-    return <div className="h-full">{cardBody}</div>;
+    return <div className="h-full archive-filter-enter">{cardSurface}</div>;
   }
 
   return (
-    /* Stationary outer observer: never moves so 3-way depth-zoom sweeps replay cleanly without flicker */
-    <motion.div
-      initial={prefersReducedMotion ? false : "hidden"}
-      whileInView="visible"
-      viewport={ARCHIVE_CARD_VIEWPORT}
-      variants={STATIONARY_OUTER_VARIANTS}
-      className="h-full"
-    >
-      {cardBody}
-    </motion.div>
+    <ScrollRevealGroup className="h-full">
+      <RevealItem preset={cardPreset} delay={colDelay} className="h-full">
+        {cardSurface}
+      </RevealItem>
+    </ScrollRevealGroup>
   );
 }
 
@@ -370,7 +346,6 @@ export default function ProjectGalleryOverlay({
   onAskAmit: (project: ProjectItem) => void;
 }) {
   const prefersReducedMotion = useReducedMotion();
-  const isMobile = useIsMobile();
   const [query, setQuery] = useState("");
   const isDarkLab = variant === "core";
   const isFiltering = query.trim().length > 0;
@@ -391,17 +366,17 @@ export default function ProjectGalleryOverlay({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.24, ease: CINEMA_EASE }}
-      className="fixed inset-0 z-[150] overflow-hidden bg-[#140E0B]/70"
+      className="fixed inset-0 z-[150] overflow-hidden backdrop-blur-md bg-[#140E0B]/60"
     >
       <motion.div
         initial={
-          prefersReducedMotion ? false : { opacity: 0, y: 28, scale: 0.94 }
+          prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.95 }
         }
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={
-          prefersReducedMotion ? undefined : { opacity: 0, y: 20, scale: 0.96 }
+          prefersReducedMotion ? undefined : { opacity: 0, y: 18, scale: 0.96 }
         }
-        transition={{ duration: 0.45, ease: CINEMA_EASE }}
+        transition={{ duration: 0.42, ease: CINEMA_EASE }}
         className={`relative h-full w-full overflow-hidden transform-gpu [backface-visibility:hidden] ${
           isDarkLab
             ? "bg-[#120B07] text-[#FAF6F0] silk-grain-dark"
@@ -455,7 +430,7 @@ export default function ProjectGalleryOverlay({
           className="relative z-10 h-full w-full overflow-y-auto overflow-x-clip overscroll-contain"
           style={{ WebkitOverflowScrolling: "touch" }}
         >
-          {/* Sticky Header (ZERO backdrop-blur for 120fps scroll): Opposing Corner Convergence (Top-Left vs Top-Right) */}
+          {/* Sticky Header (ZERO backdrop-blur inside scroll container): diag-tl Title vs diag-br Search/Controls */}
           <div
             className={`sticky top-0 z-20 overflow-x-clip ${
               isDarkLab
@@ -463,21 +438,8 @@ export default function ProjectGalleryOverlay({
                 : "bg-[#FAF5EE]/98 shadow-[0_14px_32px_-22px_rgba(20,14,11,0.16)]"
             }`}
           >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
-              <motion.div
-                initial={
-                  prefersReducedMotion
-                    ? false
-                    : {
-                        opacity: 0,
-                        x: isMobile ? -42 : -96,
-                        y: isMobile ? -16 : -24,
-                      }
-                }
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 1.2, ease: CINEMA_EASE }}
-                className="transform-gpu [backface-visibility:hidden]"
-              >
+            <ScrollRevealGroup className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+              <RevealItem preset="diag-tl" delay={0}>
                 <h2
                   className={`font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] ${
                     isDarkLab ? "text-[#FAF6F0]" : "text-[#16100C]"
@@ -485,69 +447,53 @@ export default function ProjectGalleryOverlay({
                 >
                   {title}
                 </h2>
-              </motion.div>
+              </RevealItem>
 
-              <motion.div
-                initial={
-                  prefersReducedMotion
-                    ? false
-                    : {
-                        opacity: 0,
-                        x: isMobile ? 42 : 96,
-                        y: isMobile ? -16 : -24,
-                      }
-                }
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 1.2, delay: 0.06, ease: CINEMA_EASE }}
-                className="transform-gpu [backface-visibility:hidden] flex items-center gap-2.5 sm:gap-3"
-              >
-                <div className="relative flex-1 sm:w-72">
-                  <Search
-                    className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${
-                      isDarkLab ? "text-[#A69688]" : "text-[#6E5F54]"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Filter by protocol or standard"
-                    aria-label="Filter projects by protocol or standard"
-                    className={`w-full h-11 pl-10 pr-3 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#E85D04]/45 transition-shadow ${
+              <RevealItem preset="diag-br" delay={120}>
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <div className="relative flex-1 sm:w-72">
+                    <Search
+                      className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${
+                        isDarkLab ? "text-[#A69688]" : "text-[#6E5F54]"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Filter by protocol or standard"
+                      aria-label="Filter projects by protocol or standard"
+                      className={`w-full h-11 pl-10 pr-3 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#E85D04]/45 transition-shadow ${
+                        isDarkLab
+                          ? "bg-[#1C120C] text-[#FAF6F0] placeholder:text-[#A69688] shadow-[inset_0_1px_0_rgba(250,246,240,0.08)]"
+                          : "bg-[#FFFCF7] text-[#16100C] placeholder:text-[#6E5F54] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_-14px_rgba(20,14,11,0.3)]"
+                      }`}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close project gallery"
+                    className={`btn-spring inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0 cursor-pointer ${
                       isDarkLab
-                        ? "bg-[#1C120C] text-[#FAF6F0] placeholder:text-[#A69688] shadow-[inset_0_1px_0_rgba(250,246,240,0.08)]"
-                        : "bg-[#FFFCF7] text-[#16100C] placeholder:text-[#6E5F54] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_-14px_rgba(20,14,11,0.3)]"
+                        ? "bg-[#E85D04] text-[#FAF6F0] hover:bg-[#D14F00]"
+                        : "bg-[#16100C] text-[#FAF6F0] hover:bg-[#E85D04]"
                     }`}
-                  />
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close project gallery"
-                  className={`btn-spring inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0 cursor-pointer ${
-                    isDarkLab
-                      ? "bg-[#E85D04] text-[#FAF6F0] hover:bg-[#D14F00]"
-                      : "bg-[#16100C] text-[#FAF6F0] hover:bg-[#E85D04]"
-                  }`}
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </motion.div>
-            </div>
+              </RevealItem>
+            </ScrollRevealGroup>
           </div>
 
-          {/* 3-Column Dramatic Depth-Zoom Waterfall (NO layout prop, ZERO layout thrash) */}
+          {/* 3-Column Alternating zoom-bloom & tilt-unfold Grid (NO layout prop, ZERO layout thrash) */}
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 pb-24">
             {filteredProjects.length === 0 ? (
-              <motion.div
-                initial={
-                  prefersReducedMotion ? false : { opacity: 0, scale: 0.95 }
-                }
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.35, ease: CINEMA_EASE }}
-                className={`p-10 sm:p-12 rounded-2xl text-center ${
+              <div
+                className={`archive-filter-enter p-10 sm:p-12 rounded-2xl text-center ${
                   isDarkLab
                     ? "bg-[#1C120C] shadow-[inset_0_1px_0_rgba(250,246,240,0.08)]"
                     : "bg-[#FFFCF7] shadow-[0_14px_38px_-24px_rgba(20,14,11,0.22)]"
@@ -574,7 +520,7 @@ export default function ProjectGalleryOverlay({
                 >
                   <span className="relative z-10">Reset Filter</span>
                 </button>
-              </motion.div>
+              </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProjects.map((project, index) => (
@@ -583,7 +529,6 @@ export default function ProjectGalleryOverlay({
                     project={project}
                     index={index}
                     isDarkLab={isDarkLab}
-                    isMobile={isMobile}
                     isFiltering={isFiltering}
                     onSelect={() => onProjectClick(project)}
                     onAskAmit={() => onAskAmit(project)}

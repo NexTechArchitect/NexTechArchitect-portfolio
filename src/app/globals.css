@@ -372,10 +372,183 @@ body {
   opacity: 1;
 }
 
+/* ============================================================================
+   ZERO-JANK 60-120FPS PURE GPU COMPOSITOR SCROLL REVEAL ENGINE
+   Animates strictly `transform` & `opacity` off the main JS thread.
+   - [data-reveal="out"]: 0ms instant reset silently while off-screen (zero flicker)
+   - [data-reveal="in"]: silky GPU compositor curves with staggered --rev-delay
+   ============================================================================ */
+.rev-item {
+  backface-visibility: hidden;
+}
+
+/* Silent 0ms reset while completely off-screen */
+[data-reveal="out"] .rev-item {
+  transition: none;
+  transition-duration: 0ms;
+  transition-delay: 0ms;
+}
+
+/* Active GPU compositor reveal transitions */
+[data-reveal="in"] .rev-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  transition-property: transform, opacity;
+  transition-duration: var(--rev-dur, 1050ms), var(--rev-dur, 900ms);
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--rev-delay, 0ms);
+}
+
+/* Preset 1: mask-rise (Editorial Text Curtain, 1050ms) */
+[data-reveal="out"] .rev-item[data-rev="mask-rise"] {
+  opacity: 0.001;
+  transform: translate3d(0, 110%, 0);
+}
+[data-reveal="in"] .rev-item[data-rev="mask-rise"] {
+  transition-duration: var(--rev-dur, 1050ms), var(--rev-dur, 900ms);
+}
+
+/* Preset 2: zoom-bloom (Soft Cinema Bloom, 1050ms) */
+[data-reveal="out"] .rev-item[data-rev="zoom-bloom"] {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0) scale(0.88);
+}
+[data-reveal="in"] .rev-item[data-rev="zoom-bloom"] {
+  transition-duration: var(--rev-dur, 1050ms), var(--rev-dur, 900ms);
+}
+
+/* Preset 3: lens-pull (Camera Focus Pull-Back, 1150ms) */
+[data-reveal="out"] .rev-item[data-rev="lens-pull"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(1.07);
+}
+[data-reveal="in"] .rev-item[data-rev="lens-pull"] {
+  transition-duration: var(--rev-dur, 1150ms), var(--rev-dur, 950ms);
+}
+
+/* Preset 4: bank-left & bank-right (Curved Cinema Arc Sweeps, 1150ms) */
+[data-reveal="out"] .rev-item[data-rev="bank-left"] {
+  opacity: 0;
+  transform: translate3d(-76px, 40px, 0) rotate(-1.8deg) scale(0.93);
+}
+[data-reveal="out"] .rev-item[data-rev="bank-right"] {
+  opacity: 0;
+  transform: translate3d(76px, 40px, 0) rotate(1.8deg) scale(0.93);
+}
+[data-reveal="in"] .rev-item[data-rev="bank-left"],
+[data-reveal="in"] .rev-item[data-rev="bank-right"] {
+  transition-duration: var(--rev-dur, 1150ms), var(--rev-dur, 950ms);
+}
+
+/* Preset 5: tilt-unfold (Sculpted 3D Card Unfold, 1100ms) */
+[data-reveal="out"] .rev-item[data-rev="tilt-unfold"] {
+  opacity: 0;
+  transform: perspective(1000px) translate3d(0, 44px, 0) rotateX(8deg) scale(0.95);
+  transform-origin: center top;
+}
+[data-reveal="in"] .rev-item[data-rev="tilt-unfold"] {
+  opacity: 1;
+  transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  transform-origin: center top;
+  transition-duration: var(--rev-dur, 1100ms), var(--rev-dur, 920ms);
+}
+
+/* Preset 6: diag-tl & diag-br (Opposing Corner Convergence, 1000ms) */
+[data-reveal="out"] .rev-item[data-rev="diag-tl"] {
+  opacity: 0;
+  transform: translate3d(-48px, -24px, 0);
+}
+[data-reveal="out"] .rev-item[data-rev="diag-br"] {
+  opacity: 0;
+  transform: translate3d(48px, 24px, 0);
+}
+[data-reveal="in"] .rev-item[data-rev="diag-tl"],
+[data-reveal="in"] .rev-item[data-rev="diag-br"] {
+  transition-duration: var(--rev-dur, 1000ms), var(--rev-dur, 880ms);
+}
+
+/* Preset 7: pop-wave (Tactile Spring-Feel Pill Pop, 850ms elastic-out) */
+[data-reveal="out"] .rev-item[data-rev="pop-wave"] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.84);
+}
+[data-reveal="in"] .rev-item[data-rev="pop-wave"] {
+  transition-duration: var(--rev-dur, 850ms), var(--rev-dur, 720ms);
+  transition-timing-function: cubic-bezier(0.22, 1.12, 0.36, 1),
+    cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Adaptive Mobile Ergonomics (< 768px): automatically scale travel distances ~50% tighter */
+@media (max-width: 767px) {
+  [data-reveal="out"] .rev-item[data-rev="zoom-bloom"] {
+    transform: translate3d(0, 18px, 0) scale(0.94);
+  }
+  [data-reveal="out"] .rev-item[data-rev="lens-pull"] {
+    transform: translate3d(0, 14px, 0) scale(1.035);
+  }
+  [data-reveal="out"] .rev-item[data-rev="bank-left"] {
+    transform: translate3d(-38px, 20px, 0) rotate(-0.9deg) scale(0.96);
+  }
+  [data-reveal="out"] .rev-item[data-rev="bank-right"] {
+    transform: translate3d(38px, 20px, 0) rotate(0.9deg) scale(0.96);
+  }
+  [data-reveal="out"] .rev-item[data-rev="tilt-unfold"] {
+    transform: perspective(1000px) translate3d(0, 22px, 0) rotateX(4deg) scale(0.97);
+  }
+  [data-reveal="out"] .rev-item[data-rev="diag-tl"] {
+    transform: translate3d(-24px, -12px, 0);
+  }
+  [data-reveal="out"] .rev-item[data-rev="diag-br"] {
+    transform: translate3d(24px, 12px, 0);
+  }
+  [data-reveal="out"] .rev-item[data-rev="pop-wave"] {
+    transform: translate3d(0, 11px, 0) scale(0.91);
+  }
+}
+
+/* Dedicated tactile card hover lift isolated from scroll-reveal wrapper */
+.card-hover-lift {
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 300ms ease,
+    background-color 220ms ease;
+}
+
+@media (hover: hover) {
+  .card-hover-lift:hover {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+/* Instant lag-free CSS fade-scale for filtered Archive cards */
+@keyframes archiveFilterEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.archive-filter-enter {
+  animation: archiveFilterEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  [data-reveal="out"] .rev-item,
+  [data-reveal="in"] .rev-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .archive-filter-enter {
+    animation: none;
+  }
+  .card-hover-lift:hover,
   .btn-spring:hover,
   .btn-spring:active {
     transform: none;

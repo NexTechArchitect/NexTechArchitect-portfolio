@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { RevealItem } from "@/components/ScrollReveal";
 
 interface AmitAvatar3DProps {
   onOpenGallery: () => void;
@@ -997,36 +998,39 @@ export default function AmitAvatar3D({
   return (
     <div ref={wrapperRef} className="relative w-full flex flex-col items-center">
       {/* Refined Animated Welcome Headline Above 3D Avatar (Zero Box, Zero Border) */}
-      <div
-        data-testid="avatar-welcome-headline"
-        className="relative z-20 min-h-[38px] mb-2 flex items-center justify-center text-center"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={WELCOME_HEADLINES[welcomeIndex]}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex items-center gap-2.5"
-          >
-            <span
-              aria-hidden="true"
-              className="w-2 h-2 rounded-full bg-[#E85D04] shrink-0 shadow-[0_0_10px_rgba(232,93,4,0.55)]"
-            />
-            <p
-              className={`font-display text-xl sm:text-2xl font-medium tracking-tight ${
-                darkTopStage ? "text-[#FAF6F0]" : "text-[#1A130F]"
-              }`}
+      <RevealItem preset="lens-pull" delay={180} className="relative z-20">
+        <div
+          data-testid="avatar-welcome-headline"
+          className="min-h-[38px] mb-2 flex items-center justify-center text-center"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={WELCOME_HEADLINES[welcomeIndex]}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              className="inline-flex items-center gap-2.5"
             >
-              {WELCOME_HEADLINES[welcomeIndex]}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+              <span
+                aria-hidden="true"
+                className="w-2 h-2 rounded-full bg-[#E85D04] shrink-0 shadow-[0_0_10px_rgba(232,93,4,0.55)]"
+              />
+              <p
+                className={`font-display text-xl sm:text-2xl font-medium tracking-tight ${
+                  darkTopStage ? "text-[#FAF6F0]" : "text-[#1A130F]"
+                }`}
+              >
+                {WELCOME_HEADLINES[welcomeIndex]}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </RevealItem>
 
       {/* Compact Studio Stage + Interactive 3D Amit Character */}
-      <div className="relative w-full max-w-[360px] h-[272px] sm:h-[304px]">
+      <RevealItem preset="lens-pull" delay={240} className="w-full flex justify-center">
+        <div className="relative w-full max-w-[360px] h-[272px] sm:h-[304px]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-2 rounded-full opacity-90"
@@ -1065,17 +1069,19 @@ export default function AmitAvatar3D({
             </span>
           </button>
         )}
-      </div>
+        </div>
+      </RevealItem>
 
       {/* Compact 1.8s Rotating Single-Line Quick-Action Prompt Below 3D Avatar */}
-      <div
-        data-testid="avatar-floating-prompt"
-        onMouseEnter={() => setIsSpotlightPaused(true)}
-        onMouseLeave={() => setIsSpotlightPaused(false)}
-        onFocusCapture={() => setIsSpotlightPaused(true)}
-        onBlurCapture={() => setIsSpotlightPaused(false)}
-        className="relative z-20 mt-2 w-full max-w-[440px] min-h-[54px] px-2 flex items-center justify-center"
-      >
+      <RevealItem preset="lens-pull" delay={320} className="relative z-20 w-full flex justify-center">
+        <div
+          data-testid="avatar-floating-prompt"
+          onMouseEnter={() => setIsSpotlightPaused(true)}
+          onMouseLeave={() => setIsSpotlightPaused(false)}
+          onFocusCapture={() => setIsSpotlightPaused(true)}
+          onBlurCapture={() => setIsSpotlightPaused(false)}
+          className="mt-2 w-full max-w-[440px] min-h-[54px] px-2 flex items-center justify-center"
+        >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeSpotlight.id}
@@ -1116,8 +1122,9 @@ export default function AmitAvatar3D({
               )}
             </button>
           </motion.div>
-        </AnimatePresence>
-      </div>
+          </AnimatePresence>
+        </div>
+      </RevealItem>
     </div>
   );
 }

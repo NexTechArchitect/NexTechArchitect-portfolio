@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import type { Variants } from "framer-motion";
 
 interface CurveProps {
   idPrefix: string;
@@ -11,34 +10,17 @@ interface CurveProps {
 
 /**
  * Signature Weighted Slo-Mo Cinema Curve (Strict 60-120FPS GPU-Only Compositing)
- * Starts moving on frame 1 (zero blank wait) and glides effortlessly into rest.
+ * Used for interactive tab switches, modals, and Navbar interactions.
  */
 export const CINEMA_EASE: [number, number, number, number] = [
   0.16, 1, 0.3, 1,
 ];
-export const SLOMO_EASE: [number, number, number, number] = CINEMA_EASE;
 export const LUXURY_EASE: [number, number, number, number] = [
   0.22, 1, 0.36, 1,
 ];
 
-export const REPLAY_VIEWPORT = {
-  once: false,
-  amount: 0.08 as const,
-};
-
-export const CARD_VIEWPORT = {
-  once: false,
-  amount: 0.12 as const,
-};
-
-export const WORKBENCH_VIEWPORT = {
-  once: false,
-  amount: 0.04 as const,
-};
-
 /**
  * Lightweight responsive viewport hook (< 768px) for adaptive mobile ergonomics.
- * Scales lateral travel distances ~55% tighter on mobile so phones stay ultra-crisp.
  */
 export function useIsMobile(maxWidth = 767): boolean {
   const [isMobile, setIsMobile] = useState(false);
@@ -53,121 +35,6 @@ export function useIsMobile(maxWidth = 767): boolean {
   }, [maxWidth]);
 
   return isMobile;
-}
-
-/**
- * Stationary orchestrator variants for Framer Motion native `whileInView` propagation.
- * Outer observer container never translates — zero boundary flicker, zero mid-scroll
- * React re-renders, and crisp replay every time you scroll down or back up.
- */
-export function createOrchestratorVariants(
-  staggerChildren = 0.14,
-  delayChildren = 0
-): Variants {
-  return {
-    hidden: {
-      transition: {
-        staggerChildren: 0,
-        delayChildren: 0,
-      },
-    },
-    visible: {
-      transition: {
-        staggerChildren,
-        delayChildren,
-      },
-    },
-  };
-}
-
-export interface CinemaItemVariantOptions {
-  x?: number;
-  y?: number | string;
-  scale?: number;
-  rotate?: number;
-  skewY?: number;
-  duration?: number;
-  delay?: number;
-  staggerChildren?: number;
-  delayChildren?: number;
-  isMobile?: boolean;
-  reducedMotion?: boolean | null;
-}
-
-/**
- * Creates GPU-only (`transform` & `opacity`) slo-mo cinema variants supporting
- * masked curtain slides, lens pull-backs, diagonal banking arcs, and skew settles.
- */
-export function createCinemaVariants({
-  x = 0,
-  y = 0,
-  scale = 1,
-  rotate = 0,
-  skewY = 0,
-  duration = 1.25,
-  delay,
-  staggerChildren,
-  delayChildren,
-  isMobile = false,
-  reducedMotion = false,
-}: CinemaItemVariantOptions): Variants {
-  if (reducedMotion) {
-    return {
-      hidden: { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, skewY: 0 },
-      visible: {
-        opacity: 1,
-        x: 0,
-        y: 0,
-        scale: 1,
-        rotate: 0,
-        skewY: 0,
-        transition: { duration: 0 },
-      },
-    };
-  }
-
-  const resolvedX = isMobile ? Math.round(x * 0.45) : x;
-  const resolvedY =
-    typeof y === "number" ? (isMobile ? Math.round(y * 0.55) : y) : y;
-  const resolvedScale =
-    isMobile && scale !== 1
-      ? Number((1 + (scale - 1) * 0.55).toFixed(3))
-      : scale;
-  const resolvedRotate = isMobile ? Number((rotate * 0.5).toFixed(2)) : rotate;
-  const resolvedSkewY = isMobile ? Number((skewY * 0.5).toFixed(2)) : skewY;
-
-  return {
-    hidden: {
-      opacity: typeof y === "string" ? 0.001 : 0,
-      x: resolvedX,
-      y: resolvedY,
-      scale: resolvedScale,
-      rotate: resolvedRotate,
-      skewY: resolvedSkewY,
-      transition: {
-        duration: 0.2,
-        ease: "easeOut",
-        ...(staggerChildren !== undefined
-          ? { staggerChildren: 0, delayChildren: 0 }
-          : {}),
-      },
-    },
-    visible: {
-      opacity: 1,
-      x: 0,
-      y: typeof y === "string" ? "0%" : 0,
-      scale: 1,
-      rotate: 0,
-      skewY: 0,
-      transition: {
-        duration,
-        ...(delay !== undefined ? { delay } : {}),
-        ease: CINEMA_EASE,
-        ...(staggerChildren !== undefined ? { staggerChildren } : {}),
-        ...(delayChildren !== undefined ? { delayChildren } : {}),
-      },
-    },
-  };
 }
 
 /**

@@ -1,20 +1,15 @@
 "use client";
 
 import React, { useCallback, useMemo, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Copy, FileCode2, MessageSquare } from "lucide-react";
 import { ARCHITECTURE_INSIGHTS } from "@/data/projects";
 import {
   CINEMA_EASE,
   SheetSilkCrest,
   SolarHorizonArch,
-  useIsMobile,
 } from "@/components/SectionCurves";
+import { RevealItem, ScrollRevealGroup } from "@/components/ScrollReveal";
 import { useAgent } from "@/context/AgentContext";
 
 const SOLIDITY_KEYWORDS = new Set([
@@ -53,14 +48,6 @@ const SOLIDITY_TYPES = new Set([
   "bool",
   "bytes32",
 ]);
-
-// Immediate trigger (amount: 0.05, zero delay, replayable on every scroll down & up)
-const WORKBENCH_TRIGGER_VIEWPORT = { once: false, amount: 0.05 as const };
-
-const STATIONARY_OUTER_VARIANTS: Variants = {
-  hidden: {},
-  visible: {},
-};
 
 function highlightSolidityLine(line: string): React.ReactNode {
   const commentIndex = line.indexOf("//");
@@ -115,158 +102,11 @@ export default function WorkbenchStage({
   onSelectTabId,
 }: WorkbenchStageProps) {
   const prefersReducedMotion = useReducedMotion();
-  const isMobile = useIsMobile();
   const { openAgent, sendMessage } = useAgent();
   const [internalId, setInternalId] = useState<string>(
     ARCHITECTURE_INSIGHTS[0].id
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  // Section C Header: Cinema Lens Pull-Back (scale: 1.12 -> 1, y: 42 -> 0, opacity: 0 -> 1, 1.2s)
-  const headerLensVariants = useMemo<Variants>(() => {
-    if (prefersReducedMotion) {
-      return {
-        hidden: { opacity: 1, y: 0, scale: 1 },
-        visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0 } },
-      };
-    }
-    return {
-      hidden: {
-        opacity: 0,
-        y: isMobile ? 28 : 42,
-        scale: isMobile ? 1.07 : 1.12,
-        transition: { duration: 0.2, ease: "easeOut" },
-      },
-      visible: {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        transition: { duration: 1.2, ease: CINEMA_EASE },
-      },
-    };
-  }, [isMobile, prefersReducedMotion]);
-
-  // Dual-Shutter Split-Open — Left File Selector Bar (x: -120 -> 0, y: 24 -> 0, scale: 0.93 -> 1, 1.25s + 0.07s tab cascade)
-  const tabsBarVariants = useMemo<Variants>(() => {
-    if (prefersReducedMotion) {
-      return {
-        hidden: { opacity: 1, x: 0, y: 0, scale: 1 },
-        visible: {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          transition: { duration: 0 },
-        },
-      };
-    }
-    return {
-      hidden: {
-        opacity: 0,
-        x: isMobile ? -54 : -120,
-        y: isMobile ? 16 : 24,
-        scale: 0.93,
-        transition: { duration: 0.2, ease: "easeOut" },
-      },
-      visible: {
-        opacity: 1,
-        x: 0,
-        y: 0,
-        scale: 1,
-        transition: {
-          duration: 1.25,
-          ease: CINEMA_EASE,
-          staggerChildren: 0.07,
-          delayChildren: 0.06,
-        },
-      },
-    };
-  }, [isMobile, prefersReducedMotion]);
-
-  const tabItemVariants = useMemo<Variants>(() => {
-    if (prefersReducedMotion) {
-      return {
-        hidden: { opacity: 1, x: 0 },
-        visible: { opacity: 1, x: 0, transition: { duration: 0 } },
-      };
-    }
-    return {
-      hidden: {
-        opacity: 0,
-        x: isMobile ? -12 : -22,
-        transition: { duration: 0.16, ease: "easeOut" },
-      },
-      visible: {
-        opacity: 1,
-        x: 0,
-        transition: { duration: 0.85, ease: CINEMA_EASE },
-      },
-    };
-  }, [isMobile, prefersReducedMotion]);
-
-  // Dual-Shutter Split-Open — Left Editorial Column (x: -120 -> 0, y: 24 -> 0, scale: 0.93 -> 1, 1.25s)
-  const leftShutterVariants = useMemo<Variants>(() => {
-    if (prefersReducedMotion) {
-      return {
-        hidden: { opacity: 1, x: 0, y: 0, scale: 1 },
-        visible: {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          transition: { duration: 0 },
-        },
-      };
-    }
-    return {
-      hidden: {
-        opacity: 0,
-        x: isMobile ? -54 : -120,
-        y: isMobile ? 16 : 24,
-        scale: 0.93,
-        transition: { duration: 0.2, ease: "easeOut" },
-      },
-      visible: {
-        opacity: 1,
-        x: 0,
-        y: 0,
-        scale: 1,
-        transition: { duration: 1.25, ease: CINEMA_EASE },
-      },
-    };
-  }, [isMobile, prefersReducedMotion]);
-
-  // Dual-Shutter Split-Open — Right Dark Espresso Code Studio (x: 130 -> 0, y: 52 -> 0, scale: 0.88 -> 1, 1.35s)
-  const rightStudioVariants = useMemo<Variants>(() => {
-    if (prefersReducedMotion) {
-      return {
-        hidden: { opacity: 1, x: 0, y: 0, scale: 1 },
-        visible: {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          transition: { duration: 0 },
-        },
-      };
-    }
-    return {
-      hidden: {
-        opacity: 0,
-        x: isMobile ? 58 : 130,
-        y: isMobile ? 34 : 52,
-        scale: 0.88,
-        transition: { duration: 0.2, ease: "easeOut" },
-      },
-      visible: {
-        opacity: 1,
-        x: 0,
-        y: 0,
-        scale: 1,
-        transition: { duration: 1.35, ease: CINEMA_EASE },
-      },
-    };
-  }, [isMobile, prefersReducedMotion]);
 
   const handleStudioSpecular = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -321,7 +161,7 @@ export default function WorkbenchStage({
   };
 
   return (
-    /* Section C: Solidity Workbench — Cinema Lens Pull-Back + Dual-Shutter Studio Split-Open */
+    /* Section 5: Solidity Workbench — lens-pull Headline + mask-rise Subtitle + diag-tl File Tabs + tilt-unfold Studio */
     <div
       id="workbench"
       className="relative bg-[#1B120D] -mt-[2px] scroll-mt-24 section-perf overflow-x-clip"
@@ -353,18 +193,9 @@ export default function WorkbenchStage({
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
-          {/* Stationary outer observer for Header Cinema Lens Pull-Back (scale: 1.12 -> 1, y: 42 -> 0) */}
-          <motion.div
-            initial={prefersReducedMotion ? false : "hidden"}
-            whileInView="visible"
-            viewport={WORKBENCH_TRIGGER_VIEWPORT}
-            variants={STATIONARY_OUTER_VARIANTS}
-            className="max-w-3xl"
-          >
-            <motion.div
-              variants={headerLensVariants}
-              className="transform-gpu [backface-visibility:hidden]"
-            >
+          {/* Header Group: lens-pull Headline (0ms) + mask-rise Subtitle (120ms) */}
+          <ScrollRevealGroup className="max-w-3xl">
+            <RevealItem preset="lens-pull" delay={0}>
               <h2
                 className="font-display font-bold text-[#16100C] text-3xl sm:text-4xl lg:text-[3rem] leading-[1.08] tracking-[-0.032em]"
                 style={{ textWrap: "balance" }}
@@ -372,293 +203,287 @@ export default function WorkbenchStage({
                 Production Contract{" "}
                 <span className="text-[#E85D04]">Primitives.</span>
               </h2>
+            </RevealItem>
 
+            <RevealItem preset="mask-rise" delay={120} maskClassName="mt-3">
               <p
                 data-testid="section-subtitle-workbench"
-                className="mt-3 max-w-2xl text-left text-[16px] sm:text-[17.5px] leading-[1.65] font-normal text-[#4A3F37]"
+                className="max-w-2xl text-left text-[16px] sm:text-[17.5px] leading-[1.65] font-normal text-[#4A3F37]"
               >
                 Inspect real Solidity and inline Yul guards extracted from
                 deployed DeFi, RWA, keeper, and governance systems.
               </p>
-            </motion.div>
-          </motion.div>
+            </RevealItem>
+          </ScrollRevealGroup>
 
-          {/* Stationary outer observer for Left File Selector Tabs (x: -120 -> 0, y: 24 -> 0, scale: 0.93 -> 1 + 0.07s cascade) */}
-          <motion.div
-            initial={prefersReducedMotion ? false : "hidden"}
-            whileInView="visible"
-            viewport={WORKBENCH_TRIGGER_VIEWPORT}
-            variants={STATIONARY_OUTER_VARIANTS}
-            className="mt-9 relative z-30"
-          >
-            <motion.div
+          {/* Solidity/Yul Contract File Tabs: diag-tl cascade (80ms per file) */}
+          <ScrollRevealGroup className="mt-9 relative z-30">
+            <div
               role="tablist"
               aria-label="Solidity and Yul contract primitives"
-              variants={tabsBarVariants}
-              className="gpu-card transform-gpu [backface-visibility:hidden] [contain:layout_style] flex items-center gap-1.5 overflow-x-auto custom-scrollbar-hide p-1.5 rounded-full bg-[#E7DCCE]/92 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_30px_-20px_rgba(20,14,11,0.2)] w-full lg:w-fit"
+              className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar-hide p-1.5 rounded-full bg-[#E7DCCE]/92 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_30px_-20px_rgba(20,14,11,0.2)] w-full lg:w-fit"
             >
-              {ARCHITECTURE_INSIGHTS.map((insight) => {
+              {ARCHITECTURE_INSIGHTS.map((insight, idx) => {
                 const isSelected = insight.id === activeInsight.id;
                 return (
-                  <motion.button
+                  <RevealItem
                     key={insight.id}
-                    type="button"
-                    role="tab"
-                    data-testid={`workbench-tab-${insight.id}`}
-                    aria-selected={isSelected}
-                    onClick={() => handleSelectTab(insight.id)}
-                    variants={tabItemVariants}
-                    className={`relative z-30 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full font-mono-tabular text-xs font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85D04] ${
-                      isSelected
-                        ? "text-[#FAF6F0]"
-                        : "text-[#4A3F37] hover:text-[#16100C]"
-                    }`}
+                    preset="diag-tl"
+                    delay={idx * 80}
+                    className="shrink-0"
                   >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="workbench-active-tab"
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 34,
-                        }}
-                        className="absolute inset-0 rounded-full bg-[#E85D04] shadow-[0_10px_24px_-10px_rgba(232,93,4,0.75)]"
+                    <button
+                      type="button"
+                      role="tab"
+                      data-testid={`workbench-tab-${insight.id}`}
+                      aria-selected={isSelected}
+                      onClick={() => handleSelectTab(insight.id)}
+                      className={`relative z-30 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full font-mono-tabular text-xs font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85D04] ${
+                        isSelected
+                          ? "text-[#FAF6F0]"
+                          : "text-[#4A3F37] hover:text-[#16100C]"
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="workbench-active-tab"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 34,
+                          }}
+                          className="absolute inset-0 rounded-full bg-[#E85D04] shadow-[0_10px_24px_-10px_rgba(232,93,4,0.75)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <FileCode2
+                        className={`relative z-10 w-3.5 h-3.5 ${
+                          isSelected ? "text-[#FAF6F0]" : "text-[#E85D04]"
+                        }`}
                         aria-hidden="true"
                       />
-                    )}
-                    <FileCode2
-                      className={`relative z-10 w-3.5 h-3.5 ${
-                        isSelected ? "text-[#FAF6F0]" : "text-[#E85D04]"
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className="relative z-10">{insight.filename}</span>
-                  </motion.button>
+                      <span className="relative z-10">{insight.filename}</span>
+                    </button>
+                  </RevealItem>
                 );
               })}
-            </motion.div>
-          </motion.div>
+            </div>
+          </ScrollRevealGroup>
 
-          {/* Dual-Shutter Split-Open Studio: Left Shutter (-120px) vs Right Dark Espresso Code Studio (+130px, +52px, scale 0.88 -> 1) */}
+          {/* Studio Grid: Left Editorial Breakdown (zoom-bloom) + Right Dark Espresso Code Studio (tilt-unfold, 180ms) */}
           <div className="mt-9 relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Stationary outer observer for Left Editorial Column (5 cols) */}
-            <motion.div
-              initial={prefersReducedMotion ? false : "hidden"}
-              whileInView="visible"
-              viewport={WORKBENCH_TRIGGER_VIEWPORT}
-              variants={STATIONARY_OUTER_VARIANTS}
-              className="lg:col-span-5"
-            >
-              <motion.div
-                variants={leftShutterVariants}
-                className="gpu-card transform-gpu [backface-visibility:hidden] [contain:layout_style] flex flex-col justify-between pt-1"
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={`meta-${activeInsight.id}`}
-                    initial={
-                      prefersReducedMotion
-                        ? false
-                        : { opacity: 0, y: 26, scale: 0.97 }
-                    }
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={
-                      prefersReducedMotion
-                        ? undefined
-                        : { opacity: 0, y: -12, scale: 0.99 }
-                    }
-                    transition={{ duration: 0.5, ease: CINEMA_EASE }}
-                    className="transform-gpu [backface-visibility:hidden]"
-                  >
-                    <p className="font-mono-tabular text-xs font-semibold text-[#C84B04]">
-                      {activeInsight.protocol}
-                      <span
-                        aria-hidden="true"
-                        className="mx-2 text-[#16100C]/25"
-                      >
-                        ·
-                      </span>
-                      <span className="text-[#6E5F54]">
-                        {activeInsight.domain}
-                      </span>
-                    </p>
-
-                    <h3 className="mt-3 font-display text-2xl sm:text-[1.85rem] font-bold text-[#16100C] tracking-[-0.028em] leading-[1.16]">
-                      {activeInsight.title}
-                    </h3>
-
-                    <p className="mt-4 text-[15px] leading-[1.72] text-[#4A3F37]">
-                      {activeInsight.body}
-                    </p>
-
-                    {/* Two Tonal Editorial Callout Cards */}
-                    <div className="mt-7 space-y-3.5">
-                      <div className="rounded-[28px] bg-[#EAE0D3]/88 shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_14px_34px_-26px_rgba(20,14,11,0.22)] px-6 py-5 transition-transform duration-200 hover:-translate-y-0.5">
-                        <p className="font-mono-tabular text-[11px] uppercase tracking-[0.12em] font-semibold text-[#6E5F54]">
-                          Engineering Tradeoff
-                        </p>
-                        <p className="mt-1.5 text-sm leading-[1.68] text-[#4A3F37]">
-                          {activeInsight.tradeoff}
-                        </p>
-                      </div>
-
-                      <div className="rounded-[28px] bg-[#EFE5D8] shadow-[inset_0_1px_0_rgba(255,255,255,0.78),0_16px_38px_-26px_rgba(232,93,4,0.22)] px-6 py-5 transition-transform duration-200 hover:-translate-y-0.5">
-                        <p className="font-mono-tabular text-[11px] uppercase tracking-[0.12em] font-semibold text-[#C84B04]">
-                          Verified Outcome
-                        </p>
-                        <p className="mt-1.5 text-sm leading-[1.68] font-medium text-[#16100C]">
-                          {activeInsight.outcome}
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </motion.div>
-            </motion.div>
-
-            {/* Stationary outer observer for Right Dark Espresso Code Studio (7 cols) — ONE pre-composited GPU block */}
-            <motion.div
-              initial={prefersReducedMotion ? false : "hidden"}
-              whileInView="visible"
-              viewport={WORKBENCH_TRIGGER_VIEWPORT}
-              variants={STATIONARY_OUTER_VARIANTS}
-              className="lg:col-span-7"
-            >
-              <motion.div
-                variants={rightStudioVariants}
-                data-testid="workbench-code-panel"
-                onMouseMove={handleStudioSpecular}
-                className="gpu-studio transform-gpu [backface-visibility:hidden] [contain:layout_paint] specular-surface-dark relative rounded-[34px] bg-[#130D0A] text-[#FAF6F0] transition-shadow duration-250 flex flex-col overflow-hidden shadow-[inset_0_1px_0_rgba(250,246,240,0.1),0_30px_68px_-28px_rgba(20,14,11,0.6)] hover:shadow-[inset_0_1px_0_rgba(244,162,97,0.24),0_34px_74px_-26px_rgba(232,93,4,0.28)]"
-              >
-                {/* Soft Ambient Studio Top Radial Wash */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-[78%] h-[110px] z-0 opacity-60"
-                  style={{
-                    background:
-                      "radial-gradient(circle, rgba(232, 93, 4, 0.24) 0%, rgba(244, 162, 97, 0.08) 44%, rgba(19, 13, 10, 0) 70%)",
-                  }}
-                />
-
-                {/* Tonal Window Header */}
-                <div className="relative z-10 px-5 sm:px-6 py-4 bg-[#1C130E] flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div
-                      aria-hidden="true"
-                      className="flex items-center gap-1.5 shrink-0"
-                    >
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#E85D04]/75" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#D96B27]/45" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#FAF6F0]/22" />
-                    </div>
-                    <div className="min-w-0">
-                      <p
-                        data-testid="workbench-active-filename"
-                        className="font-mono-tabular text-xs font-semibold text-[#FAF6F0] truncate"
-                      >
-                        {activeInsight.filename}
-                      </p>
-                      <p className="text-[11px] text-[#A69688] truncate">
-                        {activeInsight.language}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleAskCode}
-                      className="btn-spring inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#271C15] hover:bg-[#33241B] text-xs font-semibold text-[#FAF6F0] cursor-pointer whitespace-nowrap"
-                    >
-                      <MessageSquare
-                        className="w-3.5 h-3.5 text-[#FF6B1A]"
-                        aria-hidden="true"
-                      />
-                      <span>Explain Code</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleCopy}
-                      aria-label={`Copy ${activeInsight.filename}`}
-                      className="btn-spring btn-cta-sheen inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[96px] px-4 py-2 rounded-full bg-[#E85D04] hover:bg-[#D14F00] text-xs font-semibold text-[#FAF6F0] cursor-pointer whitespace-nowrap"
-                    >
-                      <AnimatePresence mode="wait" initial={false}>
-                        {copiedId === activeInsight.id ? (
-                          <motion.span
-                            key="copied"
-                            initial={{ opacity: 0, scale: 0.72, y: 4 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.8 }}
-                            transition={{
-                              duration: 0.25,
-                              ease: CINEMA_EASE,
-                            }}
-                            className="relative z-10 inline-flex items-center gap-1.5"
-                          >
-                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Copied!</span>
-                          </motion.span>
-                        ) : (
-                          <motion.span
-                            key="copy"
-                            initial={{ opacity: 0, scale: 0.85 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.85 }}
-                            transition={{ duration: 0.16 }}
-                            className="relative z-10 inline-flex items-center gap-1.5"
-                          >
-                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Copy</span>
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Numbered Syntax-Highlighted Solidity / Yul Code with Crisp File Switch Slide-Zoom (y: 26 -> 0, scale: 0.97 -> 1, 0.5s) */}
-                <div className="px-4 sm:px-6 py-5 overflow-x-auto bg-[#130D0A]">
+            {/* Left Column (5 cols): Editorial Breakdown */}
+            <ScrollRevealGroup className="lg:col-span-5">
+              <RevealItem preset="zoom-bloom" delay={140}>
+                <div className="gpu-card flex flex-col justify-between pt-1">
                   <AnimatePresence mode="wait" initial={false}>
-                    <motion.pre
-                      key={`code-${activeInsight.id}`}
+                    <motion.div
+                      key={`meta-${activeInsight.id}`}
                       initial={
-                        prefersReducedMotion
-                          ? false
-                          : { opacity: 0, y: 26, scale: 0.97 }
+                        prefersReducedMotion ? false : { opacity: 0, y: 16 }
                       }
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      animate={{ opacity: 1, y: 0 }}
                       exit={
-                        prefersReducedMotion
-                          ? undefined
-                          : { opacity: 0, y: -12, scale: 0.99 }
+                        prefersReducedMotion ? undefined : { opacity: 0, y: -10 }
                       }
-                      transition={{ duration: 0.5, ease: CINEMA_EASE }}
-                      className="transform-gpu [backface-visibility:hidden] font-mono-tabular text-[12px] sm:text-[12.5px] leading-[1.74] text-[#EFE6DC]"
+                      transition={{ duration: 0.4, ease: CINEMA_EASE }}
+                      className="transform-gpu [backface-visibility:hidden]"
                     >
-                      <code>
-                        {codeLines.map((line, index) => (
-                          <div
-                            key={`${activeInsight.id}-${index}`}
-                            className="flex"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="select-none w-8 pr-3 text-right text-[#8E7E72] shrink-0"
-                            >
-                              {index + 1}
-                            </span>
-                            <span className="whitespace-pre">
-                              {highlightSolidityLine(line)}
-                            </span>
+                      <p className="font-mono-tabular text-xs font-semibold text-[#C84B04]">
+                        {activeInsight.protocol}
+                        <span
+                          aria-hidden="true"
+                          className="mx-2 text-[#16100C]/25"
+                        >
+                          ·
+                        </span>
+                        <span className="text-[#6E5F54]">
+                          {activeInsight.domain}
+                        </span>
+                      </p>
+
+                      <h3 className="mt-3 font-display text-2xl sm:text-[1.85rem] font-bold text-[#16100C] tracking-[-0.028em] leading-[1.16]">
+                        {activeInsight.title}
+                      </h3>
+
+                      <p className="mt-4 text-[15px] leading-[1.72] text-[#4A3F37]">
+                        {activeInsight.body}
+                      </p>
+
+                      {/* Two Tonal Editorial Callout Cards */}
+                      <div className="mt-7 space-y-3.5">
+                        <RevealItem preset="zoom-bloom" delay={240}>
+                          <div className="rounded-[28px] bg-[#EAE0D3]/88 shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_14px_34px_-26px_rgba(20,14,11,0.22)] px-6 py-5 transition-transform duration-200 hover:-translate-y-0.5">
+                            <p className="font-mono-tabular text-[11px] uppercase tracking-[0.12em] font-semibold text-[#6E5F54]">
+                              Engineering Tradeoff
+                            </p>
+                            <p className="mt-1.5 text-sm leading-[1.68] text-[#4A3F37]">
+                              {activeInsight.tradeoff}
+                            </p>
                           </div>
-                        ))}
-                      </code>
-                    </motion.pre>
+                        </RevealItem>
+
+                        <RevealItem preset="zoom-bloom" delay={320}>
+                          <div className="rounded-[28px] bg-[#EFE5D8] shadow-[inset_0_1px_0_rgba(255,255,255,0.78),0_16px_38px_-26px_rgba(232,93,4,0.22)] px-6 py-5 transition-transform duration-200 hover:-translate-y-0.5">
+                            <p className="font-mono-tabular text-[11px] uppercase tracking-[0.12em] font-semibold text-[#C84B04]">
+                              Verified Outcome
+                            </p>
+                            <p className="mt-1.5 text-sm leading-[1.68] font-medium text-[#16100C]">
+                              {activeInsight.outcome}
+                            </p>
+                          </div>
+                        </RevealItem>
+                      </div>
+                    </motion.div>
                   </AnimatePresence>
                 </div>
-              </motion.div>
-            </motion.div>
+              </RevealItem>
+            </ScrollRevealGroup>
+
+            {/* Right Column (7 cols): Dark Espresso Code Studio — tilt-unfold (180ms) as ONE clean GPU layer (contain: layout paint) */}
+            <ScrollRevealGroup className="lg:col-span-7">
+              <RevealItem preset="tilt-unfold" delay={180}>
+                <div
+                  data-testid="workbench-code-panel"
+                  onMouseMove={handleStudioSpecular}
+                  className="gpu-studio transform-gpu [backface-visibility:hidden] [contain:layout_paint] specular-surface-dark relative rounded-[34px] bg-[#130D0A] text-[#FAF6F0] transition-shadow duration-250 flex flex-col overflow-hidden shadow-[inset_0_1px_0_rgba(250,246,240,0.1),0_30px_68px_-28px_rgba(20,14,11,0.6)] hover:shadow-[inset_0_1px_0_rgba(244,162,97,0.24),0_34px_74px_-26px_rgba(232,93,4,0.28)]"
+                >
+                  {/* Soft Ambient Studio Top Radial Wash */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-[78%] h-[110px] z-0 opacity-60"
+                    style={{
+                      background:
+                        "radial-gradient(circle, rgba(232, 93, 4, 0.24) 0%, rgba(244, 162, 97, 0.08) 44%, rgba(19, 13, 10, 0) 70%)",
+                    }}
+                  />
+
+                  {/* Studio Header Toolbar & Controls fading in cleanly (280ms) */}
+                  <RevealItem preset="zoom-bloom" delay={280} className="relative z-10">
+                    <div className="px-5 sm:px-6 py-4 bg-[#1C130E] flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div
+                          aria-hidden="true"
+                          className="flex items-center gap-1.5 shrink-0"
+                        >
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#E85D04]/75" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#D96B27]/45" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#FAF6F0]/22" />
+                        </div>
+                        <div className="min-w-0">
+                          <p
+                            data-testid="workbench-active-filename"
+                            className="font-mono-tabular text-xs font-semibold text-[#FAF6F0] truncate"
+                          >
+                            {activeInsight.filename}
+                          </p>
+                          <p className="text-[11px] text-[#A69688] truncate">
+                            {activeInsight.language}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={handleAskCode}
+                          className="btn-spring inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#271C15] hover:bg-[#33241B] text-xs font-semibold text-[#FAF6F0] cursor-pointer whitespace-nowrap"
+                        >
+                          <MessageSquare
+                            className="w-3.5 h-3.5 text-[#FF6B1A]"
+                            aria-hidden="true"
+                          />
+                          <span>Explain Code</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleCopy}
+                          aria-label={`Copy ${activeInsight.filename}`}
+                          className="btn-spring btn-cta-sheen inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[96px] px-4 py-2 rounded-full bg-[#E85D04] hover:bg-[#D14F00] text-xs font-semibold text-[#FAF6F0] cursor-pointer whitespace-nowrap"
+                        >
+                          <AnimatePresence mode="wait" initial={false}>
+                            {copiedId === activeInsight.id ? (
+                              <motion.span
+                                key="copied"
+                                initial={{ opacity: 0, scale: 0.72, y: 4 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.8 }}
+                                transition={{
+                                  duration: 0.25,
+                                  ease: CINEMA_EASE,
+                                }}
+                                className="relative z-10 inline-flex items-center gap-1.5"
+                              >
+                                <Check
+                                  className="w-3.5 h-3.5"
+                                  aria-hidden="true"
+                                />
+                                <span>Copied!</span>
+                              </motion.span>
+                            ) : (
+                              <motion.span
+                                key="copy"
+                                initial={{ opacity: 0, scale: 0.85 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.85 }}
+                                transition={{ duration: 0.16 }}
+                                className="relative z-10 inline-flex items-center gap-1.5"
+                              >
+                                <Copy
+                                  className="w-3.5 h-3.5"
+                                  aria-hidden="true"
+                                />
+                                <span>Copy</span>
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
+                        </button>
+                      </div>
+                    </div>
+                  </RevealItem>
+
+                  {/* Numbered Syntax-Highlighted Solidity / Yul Code with Smooth File-Switch Fade-Lift (0.4s) */}
+                  <div className="px-4 sm:px-6 py-5 overflow-x-auto bg-[#130D0A]">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.pre
+                        key={`code-${activeInsight.id}`}
+                        initial={
+                          prefersReducedMotion ? false : { opacity: 0, y: 16 }
+                        }
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={
+                          prefersReducedMotion
+                            ? undefined
+                            : { opacity: 0, y: -10 }
+                        }
+                        transition={{ duration: 0.4, ease: CINEMA_EASE }}
+                        className="transform-gpu [backface-visibility:hidden] font-mono-tabular text-[12px] sm:text-[12.5px] leading-[1.74] text-[#EFE6DC]"
+                      >
+                        <code>
+                          {codeLines.map((line, index) => (
+                            <div
+                              key={`${activeInsight.id}-${index}`}
+                              className="flex"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="select-none w-8 pr-3 text-right text-[#8E7E72] shrink-0"
+                              >
+                                {index + 1}
+                              </span>
+                              <span className="whitespace-pre">
+                                {highlightSolidityLine(line)}
+                              </span>
+                            </div>
+                          ))}
+                        </code>
+                      </motion.pre>
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </RevealItem>
+            </ScrollRevealGroup>
           </div>
         </div>
 
