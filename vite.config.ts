@@ -180,6 +180,9 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss(), geminiChatApiPlugin(env)],
     server: {
       port: 3000,
+      watch: {
+        ignored: ["**/.next/**"],
+      },
     },
     resolve: {
       alias: {
